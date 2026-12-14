@@ -1,0 +1,601 @@
+{
+  "id": "szCsRevMain00001",
+  "name": "CASE R · AI Review & Reputation Manager (public demo · main)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AI Review & Reputation Manager\nThree entry points share the same sub-workflows:\n- **Form** `/form/demo-review-manager`\n- **Custom web UI** `GET /webhook/review-manager`\n- **JSON API** `POST /webhook/review-manager-api` (used by the UI)\n\nFlow: reviews in → **SW1** sentiment + aspects (AI) + risk-flag rules → **SW2** brand-safe replies + approval routing → **SW3** stats in code + AI themes and weekly actions → dashboard.\n\nIn production: Google Business Profile, Facebook page reviews and delivery-app feeds in; approved replies posted by API; weekly report to email/Telegram. Fictional data · free models.",
+        "height": 360,
+        "width": 470,
+        "color": 5
+      },
+      "id": "47366ed9-a24f-5a5f-b49b-ace76bf747dc",
+      "name": "Note 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "AI Review & Reputation Manager · live demo",
+        "formDescription": "Paste customer reviews (English, Bangla or Banglish), one per line as `date | rating | platform | text`. Four connected workflows score sentiment by aspect, draft brand-safe replies, hold risky reviews for a manager and build a weekly action list. A sample set for a fictional Dhaka restaurant is pre-filled.\n\nPrefer a richer dashboard? Open the custom UI: https://n8n.saizul.com/webhook/review-manager\n\nNote: this public demo runs on free AI models, so accuracy is limited. With paid, better models the output is much better.\nনোট: এই ডেমোতে ফ্রি AI মডেল ব্যবহার করা হয়েছে, তাই নির্ভুলতা সীমিত। পেইড ও উন্নত মডেল ব্যবহার করলে আউটপুট অনেক ভালো হবে।",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Business name (fictional)",
+              "fieldName": "business",
+              "fieldType": "text",
+              "requiredField": false,
+              "defaultValue": "Dhanmondi Spice Kitchen"
+            },
+            {
+              "fieldLabel": "Business type",
+              "fieldName": "type",
+              "fieldType": "dropdown",
+              "requiredField": false,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Restaurant"
+                  },
+                  {
+                    "option": "Clinic / hospital"
+                  },
+                  {
+                    "option": "Online shop"
+                  },
+                  {
+                    "option": "Hotel / resort"
+                  },
+                  {
+                    "option": "Salon / spa"
+                  },
+                  {
+                    "option": "Software / SaaS"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Reply tone",
+              "fieldName": "tone",
+              "fieldType": "dropdown",
+              "requiredField": false,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Warm and personal"
+                  },
+                  {
+                    "option": "Professional"
+                  },
+                  {
+                    "option": "Friendly and casual"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Reply signed as",
+              "fieldName": "signoff",
+              "fieldType": "text",
+              "requiredField": false,
+              "defaultValue": "Rumana, Guest Relations"
+            },
+            {
+              "fieldLabel": "Reviews (one per line)",
+              "fieldName": "reviews",
+              "fieldType": "textarea",
+              "requiredField": true,
+              "defaultValue": "2026-11-17 | 5 | Google | Kacchi ta oshadharon chilo, mangsho onek naram. Staff ra khub friendly.\n2026-11-18 | 4 | Facebook | Good food, but we waited 35 minutes for a table on Friday night.\n2026-11-20 | 2 | Delivery app | খাবার ঠান্ডা অবস্থায় পেয়েছি, ডেলিভারি দেড় ঘণ্টা দেরি হয়েছে।\n2026-11-22 | 5 | Google | Best borhani in Dhanmondi. Price is fair for the portion.\n2026-11-25 | 1 | Facebook | After eating the chicken tikka my son had food poisoning. I want a full refund and I will complain to the consumer rights authority.\n2026-11-27 | 3 | Google | Taste was ok, but the washroom was dirty and the AC was not working.\n2026-11-29 | 4 | Delivery app | Packaging valo chilo, kintu borhani te ice beshi.\n2026-12-01 | 2 | Google | Waiter was rude when I asked for the bill twice. Will not come back.\n2026-12-03 | 5 | Facebook | জন্মদিনের অনুষ্ঠান করেছি, পুরো টিম অসাধারণ সার্ভিস দিয়েছে। ধন্যবাদ!\n2026-12-05 | 1 | Delivery app | Ordered 2 kacchi, got 1. Charged for 2. Need my money back.\n2026-12-06 | 4 | Google | Love the new set menu, good value for families.\n2026-12-08 | 2 | Google | Prices went up 20% in a month and the portion is smaller. Disappointed.\n2026-12-10 | 5 | Facebook | Ekdom ghorer moto rannar shad. Firni must try!\n2026-12-11 | 3 | Delivery app | Rider could not find the address and kept calling, food was fine though.\n2026-12-12 | 1 | Google | Found a hair in my biryani. The manager did not even apologise.\n2026-12-13 | 5 | Google | Fast service at lunch, clean tables, staff remembered my order."
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "path": "demo-review-manager",
+          "buttonLabel": "Analyse reviews",
+          "appendAttribution": false,
+          "ignoreBots": true,
+          "customCss": "\n@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');\n:root{--font-family:'Inter','Hind Siliguri',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--font-weight-bold:650;\n--font-size-body:14px;--font-size-label:14px;--font-size-input:15px;--font-size-header:26px;--font-size-paragraph:15px;--font-size-subheader:15px;\n--font-size-html-h1:26px;--font-size-html-h2:21px;--font-size-html-h3:17px;--font-size-html-h4:15px;\n--color-background:#f3f6fb;--color-card-bg:rgba(255,255,255,.92);--color-card-border:rgba(15,27,45,.08);--color-card-shadow:rgba(16,40,90,.10);\n--color-link:#0071e3;--color-header:#0f1b2d;--color-label:#1d2b40;--color-input-border:#d5ddea;--color-input-text:#0f1b2d;\n--color-focus-border:#0071e3;--color-submit-btn-bg:#0071e3;--color-submit-btn-text:#fff;--color-required:#e5484d;--color-html-text:#2b3a52;\n--color-html-link:#0071e3;--color-header-subtext:#5b6b80;--border-radius-card:28px;--card-border-radius:28px;--border-radius-input:14px;\n--padding-card:34px;--card-padding:34px;--padding-form-input:13px 14px;--submit-btn-height:54px;--checkbox-size:20px;\n--box-shadow-card:0 1px 0 rgba(255,255,255,.9) inset,0 30px 80px -30px rgba(16,40,90,.28),0 8px 24px -12px rgba(16,40,90,.12)}\nbody{background:radial-gradient(900px 520px at 12% -8%,rgba(0,113,227,.16),transparent 60%),radial-gradient(800px 520px at 100% 0%,rgba(191,90,242,.13),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(48,209,88,.08),transparent 60%),#f3f6fb;min-height:100vh;-webkit-font-smoothing:antialiased}\n.container{padding-top:44px;padding-bottom:56px}\n.card{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(15,27,45,.07)}\n.form-header{text-align:left}\n.form-header::before{content:'● LIVE n8n DEMO · SAIZUL AMIN';display:inline-block;margin-bottom:16px;padding:6px 12px;border-radius:999px;background:rgba(0,113,227,.08);color:#0071e3;font:600 11.5px/1 'Inter',sans-serif;letter-spacing:.09em}\n.form-header h1{font-weight:800;letter-spacing:-.025em;line-height:1.15;color:#0f1b2d;text-align:left}\n.form-header p{color:#5b6b80;line-height:1.6;text-align:left;margin-top:10px}\nlabel,.form-label{font-weight:600;color:#1d2b40;letter-spacing:-.005em}\n.form-input,input[type=text],input[type=email],input[type=number],input[type=date],input[type=password],textarea,select{border-radius:14px!important;border:1px solid #d5ddea!important;background:#fff!important;color:#0f1b2d!important;transition:border-color .2s,box-shadow .2s}\ntextarea{min-height:120px;line-height:1.55}\n.form-input:focus,input:focus,textarea:focus,select:focus{outline:none!important;border-color:#0071e3!important;box-shadow:0 0 0 4px rgba(0,113,227,.15)!important}\n::placeholder{color:#97a3b6;opacity:1}\n.multiselect{display:flex;flex-wrap:wrap;gap:8px}\n.multiselect-option{display:flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #d5ddea;border-radius:999px;background:#fff;transition:all .2s}\n.multiselect-option:has(input:checked){border-color:#0071e3;background:rgba(0,113,227,.07)}\n.multiselect-option label{font-weight:500}\ninput[type=checkbox],input[type=radio]{accent-color:#0071e3}\n.file-input-wrapper{border:1.5px dashed #b9c6da!important;border-radius:16px!important;background:rgba(0,113,227,.03)!important}\n#submit-btn{border-radius:16px;font-weight:650;font-size:16px;letter-spacing:-.01em;background:linear-gradient(135deg,#0a84ff,#5e5ce6);box-shadow:0 14px 30px -12px rgba(10,132,255,.6),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s,box-shadow .2s}\n#submit-btn:hover{transform:translateY(-1px);box-shadow:0 18px 36px -12px rgba(10,132,255,.7),inset 0 1px 0 rgba(255,255,255,.35)}\n#submit-btn svg{fill:#fff}\n.error-show{color:#e5484d}\n@media (max-width:520px){:root{--padding-card:22px;--card-padding:22px;--font-size-header:22px}.container{padding-top:20px}}\n:root{--container-width:560px}"
+        }
+      },
+      "id": "95a71336-c37b-57c3-80c6-52786637aab3",
+      "name": "Demo form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "afde813a-2806-5a6a-930f-85233908a154"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst esc = s => String(s ?? '').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));\nconst pick = (o, ...keys) => { for (const k of keys) { if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; } return ''; };\nconst clip = (s, n) => String(s ?? '').slice(0, n);\nfunction gtext(r){\n  if (r && r.error) throw new Error('The free AI model is busy right now (' + clip(JSON.stringify(r.error), 160) + '). Please try again in a minute.');\n  const m = (((r || {}).choices || [])[0] || {}).message;\n  if (!m) throw new Error('The free AI model did not answer (' + clip(JSON.stringify(r), 160) + '). Please try again in a minute.');\n  let t = m.content; if (Array.isArray(t)) t = t.map(x => x.text || '').join('');\n  t = String(t || '').replace(/【[^】]*】/g, '').trim();\n  if (!t) throw new Error('The free AI model returned an empty answer. Please try again.');\n  return t;\n}\nfunction gjson(r){\n  const t = gtext(r).replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim();\n  try { return JSON.parse(t); } catch (e) {\n    const a = t.indexOf('{'), b = t.lastIndexOf('}');\n    if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e2) {} }\n    throw new Error('The free AI model answered in a broken format. Please press back and try again.');\n  }\n}\nfunction gsources(r){\n  const m = ((((r || {}).choices) || [])[0] || {}).message || {}; const out = [];\n  for (const t of (m.executed_tools || [])) {\n    for (const x of String(t.output || '').matchAll(/【\\d+†([^†】]+)†([^】\\s]+)】/g)) {\n      const d = x[2].trim(); const title = x[1].replace(/\\s*L\\d+:\\s*/g, ' ').replace(/\\\\\\|/g, '|').replace(/\\s+/g, ' ').trim();\n      if (/^[a-z0-9.-]+\\.[a-z]{2,}$/i.test(d) && !out.find(o => o.title === title)) out.push({ title, uri: 'https://' + d });\n    }\n  }\n  return out;\n}\nconst arr = x => Array.isArray(x) ? x : (x ? [x] : []);\nconst CARD = 'style=\"background:#fff;border:1px solid #e6ebf3;border-radius:18px;padding:18px 20px;margin:14px 0;text-align:left;box-shadow:0 12px 32px -20px rgba(16,40,90,.28);color:#2b3a52;line-height:1.55\"';\nconst H = (t) => '<h3 style=\"margin:18px 0 8px;font-size:16.5px;font-weight:700;letter-spacing:-.01em;color:#0f1b2d;text-align:left\">' + t + '</h3>';\nconst P = (t) => '<p style=\"margin:7px 0;text-align:left;line-height:1.6;color:#2b3a52\">' + t + '</p>';\nconst UL = (a) => '<ul style=\"text-align:left;margin:8px 0 8px 20px;line-height:1.6;color:#2b3a52\">' + arr(a).map(x => '<li>' + esc(typeof x === 'object' ? JSON.stringify(x) : x) + '</li>').join('') + '</ul>';\nconst BADGE = (t, c) => '<span style=\"display:inline-block;padding:5px 12px;border-radius:999px;background:' + c + ';color:#fff;font-size:12.5px;font-weight:650;letter-spacing:.01em;box-shadow:0 6px 16px -8px ' + c + '\">' + esc(t) + '</span>';\nconst TABLE = (rows) => '<table style=\"width:100%;border-collapse:collapse;font-size:14.5px;text-align:left;margin-top:8px\">' + rows.map(r => '<tr><td style=\"color:#5b6b80;padding:9px 12px 9px 0;vertical-align:top;border-top:1px solid #eef2f7;width:38%\">' + esc(r[0]) + '</td><td style=\"padding:9px 0;border-top:1px solid #eef2f7;color:#0f1b2d;font-weight:600\">' + esc(r[1]) + '</td></tr>').join('') + '</table>';\nconst GRID = (head, rows) => '<div style=\"overflow-x:auto;border:1px solid #e6ebf3;border-radius:14px;margin-top:8px\"><table style=\"width:100%;border-collapse:collapse;background:#fff;font-size:13.5px;text-align:left\"><tr style=\"background:#f3f6fb\">' + head.map(h => '<th style=\"padding:10px 12px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#5b6b80;font-weight:650\">' + esc(h) + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td style=\"padding:10px 12px;border-top:1px solid #eef2f7;vertical-align:top;color:#0f1b2d\">' + c + '</td>').join('') + '</tr>').join('') + '</table></div>';\nconst LANG = l => /bang|বাং/i.test(String(l)) ? 'Bangla written in Bengali script (বাংলা অক্ষরে), never Banglish/Latin letters' : 'English';\nconst BLOG = t => String(t || '').split(/\\n/).map(l => l.trim()).filter(Boolean).map(l => /^#{1,4} /.test(l) ? '<h4 style=\"margin:12px 0 4px;text-align:left\">' + esc(l.replace(/^#+ /, '')) + '</h4>' : P(esc(l))).join('');\nconst nl2br = s => esc(s).replace(/\\n/g, '<br>');\nconst NOTE = '<div style=\"margin:22px 0 6px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#fff6e0);border:1px solid #f3d995;font-size:13px;text-align:left;line-height:1.6;color:#6b4e00\"><b style=\"display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b26a00;margin-bottom:4px\">Free-model demo</b>Note: this public demo runs on free AI models, so accuracy is limited. With paid, better models the output is much better.<br>নোট: এই ডেমোতে ফ্রি AI মডেল ব্যবহার করা হয়েছে, তাই নির্ভুলতা সীমিত। পেইড ও উন্নত মডেল ব্যবহার করলে আউটপুট অনেক ভালো হবে।</div>';\nconst FOOT = NOTE + '<div style=\"margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center\"><a href=\"https://saizul.com/ai-automation-projects/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;font-weight:600;font-size:14px;text-decoration:none\">More live demos</a><a href=\"https://saizul.com/contact/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:#fff;border:1px solid #d5ddea;color:#0f1b2d;font-weight:600;font-size:14px;text-decoration:none\">Build this for my business</a></div><p style=\"margin-top:14px;font-size:12px;color:#8a97aa;text-align:center;line-height:1.55\">Built with self-hosted n8n + free AI models (Groq gpt-oss / OpenRouter :free) by Saizul Amin. All data is sample/fake. In production this connects to your real channels, CRM and systems.</p>';\n\nconst sd = $getWorkflowStaticData('global');\nconst _now = new Date(Date.now() + 6 * 3600e3).toISOString();\nconst hour = _now.slice(0, 13), day = _now.slice(0, 10);\nif (!sd.rl || sd.rl.h !== hour) sd.rl = { h: hour, n: 0 };\nif (!sd.rd || sd.rd.d !== day) sd.rd = { d: day, n: 0 };\nsd.rl.n++; sd.rd.n++;\nif (sd.rl.n > 15) throw new Error('This public demo has reached its hourly limit (free AI quota). Please try again later. / ডেমোর ঘণ্টাভিত্তিক সীমা শেষ, একটু পরে চেষ্টা করুন।');\nif (sd.rd.n > 60) throw new Error('This public demo has reached its daily limit (free AI quota). Please try again tomorrow. / আজকের সীমা শেষ, আগামীকাল চেষ্টা করুন।');\nconst f = $input.first().json;\n\nconst TYPES = [\"Restaurant\", \"Clinic / hospital\", \"Online shop\", \"Hotel / resort\", \"Salon / spa\", \"Software / SaaS\"];\nconst type = TYPES.includes(f.type) ? f.type : 'Restaurant';\nconst business = clip(String(f.business || '').trim() || 'Demo business', 80);\nconst tone = ['Warm and personal', 'Professional', 'Friendly and casual'].includes(f.tone) ? f.tone : 'Warm and personal';\nconst signoff = clip(String(f.signoff || '').trim() || 'The team', 60);\nconst lines = String(f.reviews || '').slice(0, 12000).split(/\\r?\\n+/).map(s => s.trim()).filter(s => s.length >= 3);\nif (lines.length < 3) throw new Error('Please paste at least 3 reviews, one per line (or press Load sample).');\nconst items = lines.slice(0, 25).map((l, i) => {\n  const parts = l.split('|').map(s => s.trim()); let date = '', rating = null, platform = '', text = l;\n  if (parts.length >= 2) { text = parts[parts.length - 1];\n    for (const p of parts.slice(0, -1)) { if (/^\\d{4}-\\d{2}-\\d{2}$/.test(p)) date = p; else if (/^[1-5](\\.\\d)?$/.test(p)) rating = Number(p); else if (p) platform = clip(p, 30); } }\n  return { id: 'R' + (i + 1), date, rating, platform, text: clip(text, 600) };\n}).filter(x => x.text.length >= 3);\nconst ctx = { business, type, tone, signoff, items, truncated: lines.length > 25, t0: Date.now(), models: [] };\n\nreturn [{ json: { ctx } }];"
+      },
+      "id": "6bf64936-ae40-54a7-aa0a-ea0efeecabe1",
+      "name": "Start + validate (form)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "szCsRevSenti0001",
+          "mode": "id"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "ebf68a1e-e8b8-53d9-b2aa-bd355824befd",
+      "name": "SW1 · Sentiment + aspects ",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "szCsRevReply0002",
+          "mode": "id"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "aaa5c678-24b8-5845-88f4-a9e9aa1964cf",
+      "name": "SW2 · Replies + routing ",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "szCsRevInsig0003",
+          "mode": "id"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "d884d4d0-860c-53d2-b305-674687667bbd",
+      "name": "SW3 · Insights + actions ",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst esc = s => String(s ?? '').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));\nconst pick = (o, ...keys) => { for (const k of keys) { if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; } return ''; };\nconst clip = (s, n) => String(s ?? '').slice(0, n);\nfunction gtext(r){\n  if (r && r.error) throw new Error('The free AI model is busy right now (' + clip(JSON.stringify(r.error), 160) + '). Please try again in a minute.');\n  const m = (((r || {}).choices || [])[0] || {}).message;\n  if (!m) throw new Error('The free AI model did not answer (' + clip(JSON.stringify(r), 160) + '). Please try again in a minute.');\n  let t = m.content; if (Array.isArray(t)) t = t.map(x => x.text || '').join('');\n  t = String(t || '').replace(/【[^】]*】/g, '').trim();\n  if (!t) throw new Error('The free AI model returned an empty answer. Please try again.');\n  return t;\n}\nfunction gjson(r){\n  const t = gtext(r).replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim();\n  try { return JSON.parse(t); } catch (e) {\n    const a = t.indexOf('{'), b = t.lastIndexOf('}');\n    if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e2) {} }\n    throw new Error('The free AI model answered in a broken format. Please press back and try again.');\n  }\n}\nfunction gsources(r){\n  const m = ((((r || {}).choices) || [])[0] || {}).message || {}; const out = [];\n  for (const t of (m.executed_tools || [])) {\n    for (const x of String(t.output || '').matchAll(/【\\d+†([^†】]+)†([^】\\s]+)】/g)) {\n      const d = x[2].trim(); const title = x[1].replace(/\\s*L\\d+:\\s*/g, ' ').replace(/\\\\\\|/g, '|').replace(/\\s+/g, ' ').trim();\n      if (/^[a-z0-9.-]+\\.[a-z]{2,}$/i.test(d) && !out.find(o => o.title === title)) out.push({ title, uri: 'https://' + d });\n    }\n  }\n  return out;\n}\nconst arr = x => Array.isArray(x) ? x : (x ? [x] : []);\nconst CARD = 'style=\"background:#fff;border:1px solid #e6ebf3;border-radius:18px;padding:18px 20px;margin:14px 0;text-align:left;box-shadow:0 12px 32px -20px rgba(16,40,90,.28);color:#2b3a52;line-height:1.55\"';\nconst H = (t) => '<h3 style=\"margin:18px 0 8px;font-size:16.5px;font-weight:700;letter-spacing:-.01em;color:#0f1b2d;text-align:left\">' + t + '</h3>';\nconst P = (t) => '<p style=\"margin:7px 0;text-align:left;line-height:1.6;color:#2b3a52\">' + t + '</p>';\nconst UL = (a) => '<ul style=\"text-align:left;margin:8px 0 8px 20px;line-height:1.6;color:#2b3a52\">' + arr(a).map(x => '<li>' + esc(typeof x === 'object' ? JSON.stringify(x) : x) + '</li>').join('') + '</ul>';\nconst BADGE = (t, c) => '<span style=\"display:inline-block;padding:5px 12px;border-radius:999px;background:' + c + ';color:#fff;font-size:12.5px;font-weight:650;letter-spacing:.01em;box-shadow:0 6px 16px -8px ' + c + '\">' + esc(t) + '</span>';\nconst TABLE = (rows) => '<table style=\"width:100%;border-collapse:collapse;font-size:14.5px;text-align:left;margin-top:8px\">' + rows.map(r => '<tr><td style=\"color:#5b6b80;padding:9px 12px 9px 0;vertical-align:top;border-top:1px solid #eef2f7;width:38%\">' + esc(r[0]) + '</td><td style=\"padding:9px 0;border-top:1px solid #eef2f7;color:#0f1b2d;font-weight:600\">' + esc(r[1]) + '</td></tr>').join('') + '</table>';\nconst GRID = (head, rows) => '<div style=\"overflow-x:auto;border:1px solid #e6ebf3;border-radius:14px;margin-top:8px\"><table style=\"width:100%;border-collapse:collapse;background:#fff;font-size:13.5px;text-align:left\"><tr style=\"background:#f3f6fb\">' + head.map(h => '<th style=\"padding:10px 12px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#5b6b80;font-weight:650\">' + esc(h) + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td style=\"padding:10px 12px;border-top:1px solid #eef2f7;vertical-align:top;color:#0f1b2d\">' + c + '</td>').join('') + '</tr>').join('') + '</table></div>';\nconst LANG = l => /bang|বাং/i.test(String(l)) ? 'Bangla written in Bengali script (বাংলা অক্ষরে), never Banglish/Latin letters' : 'English';\nconst BLOG = t => String(t || '').split(/\\n/).map(l => l.trim()).filter(Boolean).map(l => /^#{1,4} /.test(l) ? '<h4 style=\"margin:12px 0 4px;text-align:left\">' + esc(l.replace(/^#+ /, '')) + '</h4>' : P(esc(l))).join('');\nconst nl2br = s => esc(s).replace(/\\n/g, '<br>');\nconst NOTE = '<div style=\"margin:22px 0 6px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#fff6e0);border:1px solid #f3d995;font-size:13px;text-align:left;line-height:1.6;color:#6b4e00\"><b style=\"display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b26a00;margin-bottom:4px\">Free-model demo</b>Note: this public demo runs on free AI models, so accuracy is limited. With paid, better models the output is much better.<br>নোট: এই ডেমোতে ফ্রি AI মডেল ব্যবহার করা হয়েছে, তাই নির্ভুলতা সীমিত। পেইড ও উন্নত মডেল ব্যবহার করলে আউটপুট অনেক ভালো হবে।</div>';\nconst FOOT = NOTE + '<div style=\"margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center\"><a href=\"https://saizul.com/ai-automation-projects/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;font-weight:600;font-size:14px;text-decoration:none\">More live demos</a><a href=\"https://saizul.com/contact/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:#fff;border:1px solid #d5ddea;color:#0f1b2d;font-weight:600;font-size:14px;text-decoration:none\">Build this for my business</a></div><p style=\"margin-top:14px;font-size:12px;color:#8a97aa;text-align:center;line-height:1.55\">Built with self-hosted n8n + free AI models (Groq gpt-oss / OpenRouter :free) by Saizul Amin. All data is sample/fake. In production this connects to your real channels, CRM and systems.</p>';\nconst ctx = $input.first().json.ctx;\n\nconst s = ctx.stats, ins = ctx.insights;\nconst sc = { Positive: '#1f9d55', Negative: '#d93a3f', Neutral: '#7b8798', Mixed: '#c27c0e' };\nconst html = '<div style=\"text-align:center\">' + BADGE('Reputation ' + s.reputation + '/100', s.reputation >= 70 ? '#1f9d55' : s.reputation >= 45 ? '#c27c0e' : '#d93a3f') + ' ' + BADGE('Avg rating ' + s.avg_rating, '#0a84ff') + ' ' + BADGE(s.escalations + ' held for manager', '#d93a3f') + '</div>' +\n  '<div ' + CARD + '><b>Summary</b>' + P(esc(ins.summary_en)) + P(esc(ins.summary_bn)) + TABLE([['Reviews', s.total], ['Positive', s.positive_pct + '%'], ['Sentiment', Object.entries(s.sentiment).map(([k, v]) => k + ' ' + v).join(' · ')], ['Ready / check / held', s.ready + ' / ' + s.review + ' / ' + s.escalations]]) + '</div>' +\n  '<div ' + CARD + '><b>Aspects</b>' + GRID(['Aspect', 'Praise', 'Complaints'], ctx.aspects.map(a => [esc(a.aspect), String(a.pos), String(a.neg)])) + '</div>' +\n  '<div ' + CARD + '><b>Weekly action list</b>' + GRID(['Priority', 'Action', 'Owner', 'Measure'], ins.actions.map(a => [esc(a.priority), esc(a.action), esc(a.owner), esc(a.metric)])) + '</div>' +\n  '<div ' + CARD + '><b>Replies</b>' + GRID(['#', 'Review', 'Sentiment / flags', 'Reply · status'], ctx.items.map(x => [esc(x.id), esc(x.text), '<b style=\"color:' + sc[x.sentiment] + '\">' + esc(x.sentiment) + '</b><br><small>' + esc(x.flags.join(', ')) + '</small>', esc(x.reply) + '<br><small><b>' + esc(x.status) + '</b> · ' + esc(x.route) + '</small>'])) + '</div>' +\n  P('<small>A richer dashboard with charts: <a href=\"' + 'https://n8n.saizul.com/webhook/review-manager' + '\">open the custom UI</a>.</small>') + FOOT;\nreturn [{ json: { html } }];"
+      },
+      "id": "37941e27-8deb-53c5-8190-231cbfdabbd5",
+      "name": "Render result page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "showText",
+        "responseText": "=<style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');html,body{margin:0;min-height:100%;background:radial-gradient(900px 520px at 12% -8%,rgba(0,113,227,.14),transparent 60%),radial-gradient(800px 520px at 100% 0%,rgba(191,90,242,.12),transparent 60%),#f3f6fb;font-family:'Inter','Hind Siliguri',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#2b3a52;-webkit-font-smoothing:antialiased}.szr{max-width:800px;margin:40px auto 56px;padding:0 16px;box-sizing:border-box}.szr-card{font-size:15px;line-height:1.55;background:rgba(255,255,255,.95);border:1px solid rgba(15,27,45,.07);border-radius:28px;padding:32px 30px;box-shadow:0 30px 80px -30px rgba(16,40,90,.28),0 8px 24px -12px rgba(16,40,90,.12)}.szr-k{display:inline-block;margin-bottom:12px;padding:6px 12px;border-radius:999px;background:rgba(48,209,88,.12);color:#1f8a3d;font:600 11.5px/1 'Inter',sans-serif;letter-spacing:.09em}.szr h1{margin:0 0 14px;font-size:28px;font-weight:800;letter-spacing:-.025em;color:#0f1b2d;line-height:1.15}.szr table td,.szr table th{font-family:inherit}.szr a{color:#0071e3}@media (max-width:560px){.szr{margin:16px auto}.szr-card{padding:22px 18px;border-radius:22px}.szr h1{font-size:23px}}</style><div class=\"szr\"><div class=\"szr-card\"><div class=\"szr-k\">✓ RESULT · LIVE n8n DEMO</div><h1>Reviews analysed</h1>{{ $json.html }}</div></div>",
+        "options": {
+          "formTitle": "Reviews analysed",
+          "customCss": "\n@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');\n:root{--font-family:'Inter','Hind Siliguri',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--font-weight-bold:650;\n--font-size-body:14px;--font-size-label:14px;--font-size-input:15px;--font-size-header:26px;--font-size-paragraph:15px;--font-size-subheader:15px;\n--font-size-html-h1:26px;--font-size-html-h2:21px;--font-size-html-h3:17px;--font-size-html-h4:15px;\n--color-background:#f3f6fb;--color-card-bg:rgba(255,255,255,.92);--color-card-border:rgba(15,27,45,.08);--color-card-shadow:rgba(16,40,90,.10);\n--color-link:#0071e3;--color-header:#0f1b2d;--color-label:#1d2b40;--color-input-border:#d5ddea;--color-input-text:#0f1b2d;\n--color-focus-border:#0071e3;--color-submit-btn-bg:#0071e3;--color-submit-btn-text:#fff;--color-required:#e5484d;--color-html-text:#2b3a52;\n--color-html-link:#0071e3;--color-header-subtext:#5b6b80;--border-radius-card:28px;--card-border-radius:28px;--border-radius-input:14px;\n--padding-card:34px;--card-padding:34px;--padding-form-input:13px 14px;--submit-btn-height:54px;--checkbox-size:20px;\n--box-shadow-card:0 1px 0 rgba(255,255,255,.9) inset,0 30px 80px -30px rgba(16,40,90,.28),0 8px 24px -12px rgba(16,40,90,.12)}\nbody{background:radial-gradient(900px 520px at 12% -8%,rgba(0,113,227,.16),transparent 60%),radial-gradient(800px 520px at 100% 0%,rgba(191,90,242,.13),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(48,209,88,.08),transparent 60%),#f3f6fb;min-height:100vh;-webkit-font-smoothing:antialiased}\n.container{padding-top:44px;padding-bottom:56px}\n.card{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(15,27,45,.07)}\n.form-header{text-align:left}\n.form-header::before{content:'● LIVE n8n DEMO · SAIZUL AMIN';display:inline-block;margin-bottom:16px;padding:6px 12px;border-radius:999px;background:rgba(0,113,227,.08);color:#0071e3;font:600 11.5px/1 'Inter',sans-serif;letter-spacing:.09em}\n.form-header h1{font-weight:800;letter-spacing:-.025em;line-height:1.15;color:#0f1b2d;text-align:left}\n.form-header p{color:#5b6b80;line-height:1.6;text-align:left;margin-top:10px}\nlabel,.form-label{font-weight:600;color:#1d2b40;letter-spacing:-.005em}\n.form-input,input[type=text],input[type=email],input[type=number],input[type=date],input[type=password],textarea,select{border-radius:14px!important;border:1px solid #d5ddea!important;background:#fff!important;color:#0f1b2d!important;transition:border-color .2s,box-shadow .2s}\ntextarea{min-height:120px;line-height:1.55}\n.form-input:focus,input:focus,textarea:focus,select:focus{outline:none!important;border-color:#0071e3!important;box-shadow:0 0 0 4px rgba(0,113,227,.15)!important}\n::placeholder{color:#97a3b6;opacity:1}\n.multiselect{display:flex;flex-wrap:wrap;gap:8px}\n.multiselect-option{display:flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #d5ddea;border-radius:999px;background:#fff;transition:all .2s}\n.multiselect-option:has(input:checked){border-color:#0071e3;background:rgba(0,113,227,.07)}\n.multiselect-option label{font-weight:500}\ninput[type=checkbox],input[type=radio]{accent-color:#0071e3}\n.file-input-wrapper{border:1.5px dashed #b9c6da!important;border-radius:16px!important;background:rgba(0,113,227,.03)!important}\n#submit-btn{border-radius:16px;font-weight:650;font-size:16px;letter-spacing:-.01em;background:linear-gradient(135deg,#0a84ff,#5e5ce6);box-shadow:0 14px 30px -12px rgba(10,132,255,.6),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s,box-shadow .2s}\n#submit-btn:hover{transform:translateY(-1px);box-shadow:0 18px 36px -12px rgba(10,132,255,.7),inset 0 1px 0 rgba(255,255,255,.35)}\n#submit-btn svg{fill:#fff}\n.error-show{color:#e5484d}\n@media (max-width:520px){:root{--padding-card:22px;--card-padding:22px;--font-size-header:22px}.container{padding-top:20px}}\n:root{--container-width:760px}\n.form-header::before{content:'✓ RESULT · LIVE n8n DEMO'}\n.card table{border-radius:12px;overflow:hidden}\n.card h3,.card h4{color:#0f1b2d;letter-spacing:-.01em}\n.card a{color:#0071e3}\n"
+        }
+      },
+      "id": "8e506cf3-d090-5e99-a3ee-cea50f765e35",
+      "name": "Show result",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1320,
+        0
+      ],
+      "webhookId": "8e506cf3-d090-5e99-a3ee-cea50f765e35"
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "review-manager",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "59370fcb-aedc-5351-8d5f-0601ae019e8d",
+      "name": "Web UI page (GET)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -300
+      ],
+      "webhookId": "f6f2c662-731a-5eb4-9a7d-b9005ec3f933"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>AI Review & Reputation Manager · live n8n demo · Saizul Amin</title><meta name=\"description\" content=\"Live n8n demo: AI sentiment and aspect analysis for customer reviews in English and Bangla, brand-safe replies, escalation and weekly actions.\"><meta name=\"robots\" content=\"noindex\">\n<style>\n@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');\n*{box-sizing:border-box}\n:root{--ink:#0f1b2d;--ink2:#2b3a52;--mute:#5b6b80;--line:#e6ebf3;--blue:#0071e3;--violet:#5e5ce6;--green:#1f9d55;--amber:#c27c0e;--red:#d93a3f;--bg:#f3f6fb}\nhtml,body{margin:0;background:radial-gradient(900px 520px at 10% -10%,rgba(0,113,227,.15),transparent 60%),radial-gradient(800px 520px at 100% 0%,rgba(191,90,242,.12),transparent 60%),radial-gradient(700px 500px at 50% 115%,rgba(48,209,88,.08),transparent 60%),var(--bg);\n font-family:'Inter','Hind Siliguri',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink2);-webkit-font-smoothing:antialiased;min-height:100vh}\n.wrap{max-width:1180px;margin:0 auto;padding:28px 18px 60px}\n.glass{background:rgba(255,255,255,.78);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.9);\n box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 30px 70px -34px rgba(16,40,90,.32),0 8px 22px -14px rgba(16,40,90,.14);border-radius:26px}\n.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}\n.kick{display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(0,113,227,.09);color:var(--blue);font:600 11.5px/1 Inter,sans-serif;letter-spacing:.09em}\n.brand{font-size:13px;color:var(--mute)}.brand a{color:var(--blue);text-decoration:none;font-weight:600}\nh1{margin:12px 0 8px;font-size:clamp(26px,3.6vw,40px);line-height:1.08;letter-spacing:-.03em;color:var(--ink);font-weight:800}\n.lead{margin:0;max-width:820px;font-size:16px;line-height:1.6;color:var(--mute)}\n.bn{margin-top:6px;font-size:14.5px;color:#6a7890}\n.flow{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}\n.flow span{padding:8px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--ink)}\n.flow span.ai{border-color:rgba(94,92,230,.35);background:rgba(94,92,230,.06)}\n.flow i{font-style:normal;color:#9aa6b8;align-self:center}\n.grid{display:grid;grid-template-columns:400px 1fr;gap:18px;align-items:start}\n@media(max-width:980px){.grid{grid-template-columns:1fr}}\n.panel{padding:22px}\nlabel{display:block;font-size:13px;font-weight:650;color:var(--ink);margin:14px 0 6px}\nlabel:first-child{margin-top:0}\ninput,select,textarea{width:100%;font:inherit;font-size:14.5px;color:var(--ink);background:#fff;border:1px solid #d5ddea;border-radius:13px;padding:11px 12px;transition:border-color .2s,box-shadow .2s}\ntextarea{min-height:260px;line-height:1.5;resize:vertical;font-size:13.5px}\ninput:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,113,227,.14)}\n.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}\n.hint{font-size:12px;color:#8090a6;margin-top:6px;line-height:1.45}\n.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}\nbutton{font:inherit;font-weight:650;font-size:14.5px;border-radius:14px;padding:12px 16px;cursor:pointer;border:1px solid #d5ddea;background:#fff;color:var(--ink);transition:transform .12s,box-shadow .2s,background .2s}\nbutton:hover{transform:translateY(-1px)}\nbutton.primary{flex:1;border:0;color:#fff;background:linear-gradient(135deg,#0a84ff,#5e5ce6);box-shadow:0 14px 28px -12px rgba(10,132,255,.6),inset 0 1px 0 rgba(255,255,255,.35)}\nbutton:disabled{opacity:.6;cursor:wait;transform:none}\nbutton.sm{padding:7px 11px;font-size:12.5px;border-radius:10px}\n.empty{padding:40px 26px;text-align:center;color:var(--mute)}\n.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}\n.steps{list-style:none;margin:18px auto 0;padding:0;max-width:420px;text-align:left}\n.steps li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;margin:6px 0;background:#fff;border:1px solid var(--line);font-size:14px;color:#8a97aa}\n.steps li .dot{width:10px;height:10px;border-radius:50%;background:#d5ddea;flex:none}\n.steps li.on{color:var(--ink)}.steps li.on .dot{background:var(--blue);box-shadow:0 0 0 5px rgba(0,113,227,.15);animation:p 1.1s infinite}\n.steps li.done{color:var(--ink)}.steps li.done .dot{background:var(--green)}\n@keyframes p{50%{box-shadow:0 0 0 9px rgba(0,113,227,.05)}}\n.err{margin:12px 0;padding:14px 16px;border-radius:14px;background:#fff1f1;border:1px solid #f5c2c4;color:#9b1c22;font-size:14px}\n.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}\n@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}\n.kpi{padding:16px;border-radius:18px;background:#fff;border:1px solid var(--line)}\n.kpi .v{font-size:28px;font-weight:800;color:var(--ink);letter-spacing:-.02em}\n.kpi .l{font-size:12px;color:var(--mute);margin-top:2px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}\n.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 20px;margin:14px 0;box-shadow:0 12px 32px -24px rgba(16,40,90,.3)}\n.card h3{margin:0 0 10px;font-size:16px;color:var(--ink);letter-spacing:-.01em}\n.card h3 small{font-weight:500;color:var(--mute);font-size:12.5px;margin-left:6px}\n.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}\n@media(max-width:820px){.two{grid-template-columns:1fr}}\n.chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:650;margin:2px 4px 2px 0;white-space:nowrap}\n.pos{background:#e6f6ec;color:#17733f}.neg{background:#fde8e9;color:#a8262b}.neu{background:#eef1f6;color:#4d5b70}.mix{background:#fff3dc;color:#8a5a00}\n.flag{background:#2b1d3d;color:#fff}\ntable{width:100%;border-collapse:collapse;font-size:13.5px}\nth{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding:9px 10px;background:#f5f7fb;font-weight:650}\ntd{padding:10px;border-top:1px solid #eef2f7;vertical-align:top;color:var(--ink)}\n.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px}\n.reply{background:#f6f9ff;border:1px solid #dfe8fb;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:13.5px;line-height:1.55;color:var(--ink2)}\n.status{font-size:12px;font-weight:650}\n.muted{color:var(--mute)}\n.note{margin-top:18px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#fff6e0);border:1px solid #f3d995;font-size:13px;line-height:1.6;color:#6b4e00}\n.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}\n.foot a{padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid #d5ddea;color:var(--ink);background:#fff}\n.foot a.p{background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;border:0}\nul.clean{margin:6px 0 0 18px;padding:0;line-height:1.6}\n.small{font-size:12.5px}\n</style></head><body><div class=\"wrap\">\n<div class=\"top\"><span class=\"kick\">LIVE n8n DEMO · 4 CONNECTED WORKFLOWS</span><span class=\"brand\">by <a href=\"https://saizul.com/\" target=\"_blank\" rel=\"noopener\">Saizul Amin</a></span></div>\n<h1>AI Review &amp; Reputation Manager</h1>\n<p class=\"lead\">Paste a batch of customer reviews from Google, Facebook or a delivery app in English, Bangla or Banglish. Four n8n workflows score sentiment by aspect, draft a brand-safe reply for every review, hold risky ones (refund, legal, food safety) for a manager and turn the batch into a weekly action list.</p>\n<p class=\"bn\">বাংলা, ইংরেজি বা বাংলিশ রিভিউ দিন: প্রতিটির সেন্টিমেন্ট, নিরাপদ উত্তর আর সাপ্তাহিক করণীয় তালিকা পাবেন।</p>\n<div class=\"flow\"><span>Reviews in</span><i>→</i><span class=\"ai\">SW1 · Sentiment + aspects (AI + rules)</span><i>→</i><span class=\"ai\">SW2 · Reply drafter + approval routing</span><i>→</i><span class=\"ai\">SW3 · Insights + weekly actions</span><i>→</i><span>Dashboard</span></div>\n<div class=\"grid\">\n<div class=\"glass panel\">\n<label for=\"biz\">Business name (fictional)</label><input id=\"biz\" value=\"Dhanmondi Spice Kitchen\" maxlength=\"80\">\n<div class=\"row2\"><div><label for=\"type\">Business type</label><select id=\"type\"><option>Restaurant</option><option>Clinic / hospital</option><option>Online shop</option><option>Hotel / resort</option><option>Salon / spa</option><option>Software / SaaS</option></select></div>\n<div><label for=\"tone\">Reply tone</label><select id=\"tone\"><option>Warm and personal</option><option>Professional</option><option>Friendly and casual</option></select></div></div>\n<label for=\"sign\">Reply signed as</label><input id=\"sign\" value=\"Rumana, Guest Relations\" maxlength=\"60\">\n<label for=\"rv\">Reviews (one per line)</label><textarea id=\"rv\" placeholder=\"date | rating | platform | review text\"></textarea>\n<div class=\"hint\">Format: <b>date | rating 1-5 | platform | text</b>. Date, rating and platform are optional; a plain line of text also works. 3 to 25 reviews. Use fictional reviews only.</div>\n<div class=\"btns\"><button id=\"go\" class=\"primary\">Analyse reviews</button><button id=\"sample\">Load sample</button><button id=\"clear\">Clear</button></div>\n</div>\n<div id=\"out\"><div class=\"glass empty\"><b>Your reputation dashboard appears here</b>Load the sample (16 reviews for a fictional Dhaka restaurant) or paste your own, then press Analyse reviews.</div></div>\n</div>\n<div class=\"note\"><b>Free-model demo.</b> This public demo runs on free AI models (Groq gpt-oss and OpenRouter free models), so accuracy is limited. With paid, better models the output is much better.<br>নোট: এই ডেমোতে ফ্রি AI মডেল ব্যবহার করা হয়েছে, তাই নির্ভুলতা সীমিত। পেইড ও উন্নত মডেল ব্যবহার করলে আউটপুট অনেক ভালো হবে।</div>\n<div class=\"foot\"><a class=\"p\" href=\"https://saizul.com/ai-automation-projects/\" target=\"_blank\" rel=\"noopener\">More live demos</a><a href=\"https://saizul.com/contact/\" target=\"_blank\" rel=\"noopener\">Build this for my business</a><a href=\"https://github.com/saizul/n8n-ai-review-reputation-manager\" target=\"_blank\" rel=\"noopener\">Workflows on GitHub</a></div>\n<p class=\"small muted\" style=\"margin-top:14px\">Built with self-hosted n8n (4 connected workflows) and free AI models by Saizul Amin. All sample data is fictional.</p>\n</div><script>\nconst $ = s => document.querySelector(s);\nconst esc = s => String(s ?? '').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));\nconst arr = x => Array.isArray(x) ? x : (x ? [x] : []);\nfunction copyText(t, btn){\n  const done = () => { if (btn) { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = o, 1400); } };\n  try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(done, fallback); return; } } catch (e) {}\n  fallback();\n  function fallback(){ const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();\n    try { document.execCommand('copy'); done(); } catch (e) { if (btn) btn.textContent = 'Select and copy'; } ta.remove(); }\n}\nfunction runSteps(labels){\n  const box = $('#out'); let i = 0, t0 = Date.now();\n  box.innerHTML = '<div class=\"card empty\"><b>Running 4 connected workflows</b><span id=\"elapsed\">0 s</span><ul class=\"steps\">' + labels.map((l, k) => '<li id=\"st' + k + '\"><span class=\"dot\"></span>' + esc(l) + '</li>').join('') + '</ul></div>';\n  const tick = () => { const s = Math.round((Date.now() - t0) / 1000); const e = $('#elapsed'); if (e) e.textContent = s + ' s · free models can take 20-90 s';\n    const want = Math.min(labels.length - 1, Math.floor(s / 9));\n    while (i <= want) { const li = $('#st' + i); if (li) { li.className = 'on'; if (i > 0) $('#st' + (i - 1)).className = 'done'; } i++; } };\n  tick(); return setInterval(tick, 1000);\n}\nasync function callApi(url, body){\n  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });\n  let j; try { j = await r.json(); } catch (e) { throw new Error('The demo server did not answer correctly (HTTP ' + r.status + '). Please try again in a minute.'); }\n  if (!j || j.ok === false) throw new Error((j && j.error) || 'Something went wrong. Please try again.');\n  return j;\n}\nfunction donut(parts, size){\n  size = size || 150; const tot = parts.reduce((a, p) => a + p.v, 0) || 1; const r = size / 2 - 14, c = 2 * Math.PI * r; let off = 0;\n  let s = '<svg viewBox=\"0 0 ' + size + ' ' + size + '\" width=\"' + size + '\" height=\"' + size + '\" role=\"img\"><circle cx=\"' + size/2 + '\" cy=\"' + size/2 + '\" r=\"' + r + '\" fill=\"none\" stroke=\"#eef1f6\" stroke-width=\"18\"/>';\n  for (const p of parts) { if (!p.v) continue; const len = c * p.v / tot;\n    s += '<circle cx=\"' + size/2 + '\" cy=\"' + size/2 + '\" r=\"' + r + '\" fill=\"none\" stroke=\"' + p.c + '\" stroke-width=\"18\" stroke-dasharray=\"' + len + ' ' + (c - len) + '\" stroke-dashoffset=\"' + (-off) + '\" transform=\"rotate(-90 ' + size/2 + ' ' + size/2 + ')\"/>'; off += len; }\n  return s + '</svg>';\n}\nfunction legend(parts){ return '<div style=\"display:flex;flex-direction:column;gap:6px;font-size:13px\">' + parts.map(p => '<span><span style=\"display:inline-block;width:10px;height:10px;border-radius:3px;background:' + p.c + ';margin-right:7px\"></span>' + esc(p.l) + ' <b style=\"color:#0f1b2d\">' + p.v + '</b></span>').join('') + '</div>'; }\n\nconst API = 'https://n8n.saizul.com/webhook/review-manager-api';\nconst SAMPLE = \"2026-11-17 | 5 | Google | Kacchi ta oshadharon chilo, mangsho onek naram. Staff ra khub friendly.\\n2026-11-18 | 4 | Facebook | Good food, but we waited 35 minutes for a table on Friday night.\\n2026-11-20 | 2 | Delivery app | খাবার ঠান্ডা অবস্থায় পেয়েছি, ডেলিভারি দেড় ঘণ্টা দেরি হয়েছে।\\n2026-11-22 | 5 | Google | Best borhani in Dhanmondi. Price is fair for the portion.\\n2026-11-25 | 1 | Facebook | After eating the chicken tikka my son had food poisoning. I want a full refund and I will complain to the consumer rights authority.\\n2026-11-27 | 3 | Google | Taste was ok, but the washroom was dirty and the AC was not working.\\n2026-11-29 | 4 | Delivery app | Packaging valo chilo, kintu borhani te ice beshi.\\n2026-12-01 | 2 | Google | Waiter was rude when I asked for the bill twice. Will not come back.\\n2026-12-03 | 5 | Facebook | জন্মদিনের অনুষ্ঠান করেছি, পুরো টিম অসাধারণ সার্ভিস দিয়েছে। ধন্যবাদ!\\n2026-12-05 | 1 | Delivery app | Ordered 2 kacchi, got 1. Charged for 2. Need my money back.\\n2026-12-06 | 4 | Google | Love the new set menu, good value for families.\\n2026-12-08 | 2 | Google | Prices went up 20% in a month and the portion is smaller. Disappointed.\\n2026-12-10 | 5 | Facebook | Ekdom ghorer moto rannar shad. Firni must try!\\n2026-12-11 | 3 | Delivery app | Rider could not find the address and kept calling, food was fine though.\\n2026-12-12 | 1 | Google | Found a hair in my biryani. The manager did not even apologise.\\n2026-12-13 | 5 | Google | Fast service at lunch, clean tables, staff remembered my order.\";\n$('#sample').onclick = () => { $('#rv').value = SAMPLE; $('#biz').value = 'Dhanmondi Spice Kitchen'; };\n$('#clear').onclick = () => { $('#rv').value = ''; };\nconst SC = { Positive: ['pos', '#22a45d'], Negative: ['neg', '#e0484e'], Neutral: ['neu', '#9aa6b8'], Mixed: ['mix', '#e6a019'] };\n$('#go').onclick = async () => {\n  const btn = $('#go'); btn.disabled = true; btn.textContent = 'Analysing…';\n  const timer = runSteps(['Validating and parsing reviews', 'SW1 · Sentiment + aspect scoring', 'SW2 · Drafting brand-safe replies', 'SW3 · Insights and weekly action list', 'Building dashboard']);\n  try {\n    const j = await callApi(API, { business: $('#biz').value, type: $('#type').value, tone: $('#tone').value, signoff: $('#sign').value, reviews: $('#rv').value });\n    clearInterval(timer); render(j);\n  } catch (e) { clearInterval(timer); $('#out').innerHTML = '<div class=\"err\">' + esc(e.message) + '</div>'; }\n  btn.disabled = false; btn.textContent = 'Analyse reviews';\n};\nfunction bars(rows){\n  const max = Math.max(1, ...rows.map(r => r.pos + r.neg + r.neu));\n  return '<svg viewBox=\"0 0 520 ' + (rows.length * 34 + 10) + '\" width=\"100%\" role=\"img\">' + rows.map((r, i) => {\n    const y = i * 34 + 6, w = 280, s = w / max; let x = 140;\n    let g = '<text x=\"0\" y=\"' + (y + 16) + '\" font-size=\"13\" fill=\"#2b3a52\">' + esc(r.aspect) + '</text>';\n    for (const [k, c] of [['pos', '#22a45d'], ['neu', '#c3ccda'], ['neg', '#e0484e']]) { if (r[k]) { g += '<rect x=\"' + x + '\" y=\"' + y + '\" width=\"' + (r[k] * s) + '\" height=\"22\" rx=\"5\" fill=\"' + c + '\"/>'; x += r[k] * s; } }\n    return g + '<text x=\"' + (x + 6) + '\" y=\"' + (y + 16) + '\" font-size=\"12\" fill=\"#5b6b80\">+' + r.pos + ' / -' + r.neg + '</text>';\n  }).join('') + '</svg>';\n}\nfunction trend(weeks){\n  if (weeks.length < 2) return '<p class=\"muted small\">Add dates to see a weekly trend.</p>';\n  const W = 520, Hh = 170, pad = 34, n = weeks.length, X = i => pad + i * (W - pad * 2) / (n - 1), Y = v => 20 + (5 - v) * (Hh - 50) / 4;\n  let s = '<svg viewBox=\"0 0 ' + W + ' ' + Hh + '\" width=\"100%\" role=\"img\">';\n  for (let v = 1; v <= 5; v++) s += '<line x1=\"' + pad + '\" x2=\"' + (W - pad) + '\" y1=\"' + Y(v) + '\" y2=\"' + Y(v) + '\" stroke=\"#eef1f6\"/><text x=\"6\" y=\"' + (Y(v) + 4) + '\" font-size=\"11\" fill=\"#8a97aa\">' + v + '</text>';\n  s += '<polyline fill=\"none\" stroke=\"#0a84ff\" stroke-width=\"3\" stroke-linejoin=\"round\" points=\"' + weeks.map((w, i) => X(i) + ',' + Y(w.avg)).join(' ') + '\"/>';\n  weeks.forEach((w, i) => { s += '<circle cx=\"' + X(i) + '\" cy=\"' + Y(w.avg) + '\" r=\"5\" fill=\"#fff\" stroke=\"#0a84ff\" stroke-width=\"3\"/><text x=\"' + X(i) + '\" y=\"' + (Hh - 8) + '\" font-size=\"11\" fill=\"#5b6b80\" text-anchor=\"middle\">' + esc(w.week) + '</text><text x=\"' + X(i) + '\" y=\"' + (Y(w.avg) - 10) + '\" font-size=\"11.5\" fill=\"#0f1b2d\" text-anchor=\"middle\" font-weight=\"700\">' + w.avg.toFixed(1) + '</text>'; });\n  return s + '</svg>';\n}\nfunction render(j){\n  const st = j.stats, ins = j.insights || {};\n  const parts = ['Positive', 'Mixed', 'Neutral', 'Negative'].map(k => ({ l: k, v: st.sentiment[k] || 0, c: SC[k][1] }));\n  const repC = st.reputation >= 70 ? '#1f9d55' : st.reputation >= 45 ? '#c27c0e' : '#d93a3f';\n  let h = '<div class=\"kpis\"><div class=\"kpi\"><div class=\"v\" style=\"color:' + repC + '\">' + st.reputation + '</div><div class=\"l\">Reputation score /100</div></div>' +\n    '<div class=\"kpi\"><div class=\"v\">' + st.avg_rating.toFixed(2) + '</div><div class=\"l\">Average rating</div></div>' +\n    '<div class=\"kpi\"><div class=\"v\">' + st.positive_pct + '%</div><div class=\"l\">Positive</div></div>' +\n    '<div class=\"kpi\"><div class=\"v\" style=\"color:#d93a3f\">' + st.escalations + '</div><div class=\"l\">Held for manager</div></div></div>';\n  h += '<div class=\"card\"><h3>Summary <small>' + esc(j.business) + ' · ' + st.total + ' reviews</small></h3><p style=\"margin:0 0 6px;line-height:1.6\">' + esc(ins.summary_en) + '</p><p class=\"muted\" style=\"margin:0;line-height:1.6\">' + esc(ins.summary_bn) + '</p></div>';\n  h += '<div class=\"two\"><div class=\"card\"><h3>Sentiment</h3><div style=\"display:flex;gap:18px;align-items:center;flex-wrap:wrap\">' + donut(parts, 150) + legend(parts) + '</div></div>' +\n       '<div class=\"card\"><h3>Rating trend <small>weekly average</small></h3>' + trend(j.trend || []) + '</div></div>';\n  h += '<div class=\"card\"><h3>Aspects <small>what people praise and complain about</small></h3>' + bars(j.aspects || []) + '</div>';\n  h += '<div class=\"two\"><div class=\"card\"><h3>Top praise</h3><ul class=\"clean\">' + arr(ins.praise).map(t => '<li><b>' + esc(t.theme) + '</b> <span class=\"muted small\">(' + esc(arr(t.review_ids).join(', ')) + ')</span></li>').join('') + '</ul></div>' +\n       '<div class=\"card\"><h3>Top complaints</h3><ul class=\"clean\">' + arr(ins.complaints).map(t => '<li><b>' + esc(t.theme) + '</b>: ' + esc(t.root_cause) + ' <span class=\"muted small\">(' + esc(arr(t.review_ids).join(', ')) + ')</span></li>').join('') + '</ul></div></div>';\n  h += '<div class=\"card\"><h3>Weekly action list</h3><div class=\"tbl\"><table><tr><th>Priority</th><th>Action</th><th>Owner</th><th>Measure</th></tr>' + arr(ins.actions).map(a => '<tr><td><span class=\"chip ' + (a.priority === 'High' ? 'neg' : a.priority === 'Medium' ? 'mix' : 'neu') + '\">' + esc(a.priority) + '</span></td><td>' + esc(a.action) + '</td><td>' + esc(a.owner) + '</td><td class=\"muted\">' + esc(a.metric) + '</td></tr>').join('') + '</table></div></div>';\n  h += '<div class=\"card\"><h3>Reviews and drafted replies <small>' + st.ready + ' ready to post · ' + st.review + ' need a quick check · ' + st.escalations + ' held</small></h3><div style=\"text-align:right;margin-bottom:8px\"><button class=\"sm\" id=\"copyall\">Copy all ready replies</button></div><div class=\"tbl\"><table><tr><th>#</th><th>Review</th><th>Sentiment</th><th>Reply + status</th></tr>' +\n    j.items.map(it => { const sc = SC[it.sentiment] || SC.Neutral; const stc = it.status === 'Ready to post' ? '#1f9d55' : it.status === 'Hold for manager' ? '#d93a3f' : '#c27c0e';\n      return '<tr><td class=\"muted\">' + esc(it.id) + '</td><td style=\"min-width:220px\">' + esc(it.text) + '<div class=\"muted small\" style=\"margin-top:4px\">' + esc([it.date, it.platform, it.rating ? it.rating + '★' : ''].filter(Boolean).join(' · ')) + '</div></td>' +\n        '<td style=\"min-width:130px\"><span class=\"chip ' + sc[0] + '\">' + esc(it.sentiment) + '</span>' + arr(it.aspects).map(a => '<span class=\"chip ' + (a.sentiment === 'Positive' ? 'pos' : a.sentiment === 'Negative' ? 'neg' : 'neu') + '\">' + esc(a.aspect) + '</span>').join('') + arr(it.flags).map(f => '<span class=\"chip flag\">' + esc(f) + '</span>').join('') + '</td>' +\n        '<td style=\"min-width:280px\"><span class=\"status\" style=\"color:' + stc + '\">' + esc(it.status) + '</span> <span class=\"muted small\">' + esc(it.route) + '</span><div class=\"reply\">' + esc(it.reply) + '</div><div style=\"margin-top:6px\"><button class=\"sm cp\" data-t=\"' + esc(it.reply) + '\">Copy reply</button></div></td></tr>'; }).join('') + '</table></div></div>';\n  h += '<p class=\"small muted\">Engine: ' + esc(j.engine) + ' · processed in ' + esc(j.seconds) + ' s</p>';\n  $('#out').innerHTML = h;\n  document.querySelectorAll('.cp').forEach(b => b.onclick = () => copyText(b.dataset.t, b));\n  $('#copyall').onclick = e => copyText(j.items.filter(i => i.status === 'Ready to post').map(i => '#' + i.id + '\\n' + i.reply).join('\\n\\n'), e.target);\n}\n</script></body></html>",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "public, max-age=300"
+              }
+            ]
+          }
+        }
+      },
+      "id": "a4869d36-0f19-5d33-af37-540ec4176f5b",
+      "name": "Serve custom UI (HTML)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "review-manager-api",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "af3dfed9-c686-514d-bd88-8a5545a50610",
+      "name": "UI API (POST, CORS)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        320
+      ],
+      "webhookId": "bb3954c3-052a-5283-99ac-699c794a6a8f"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst esc = s => String(s ?? '').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));\nconst pick = (o, ...keys) => { for (const k of keys) { if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; } return ''; };\nconst clip = (s, n) => String(s ?? '').slice(0, n);\nfunction gtext(r){\n  if (r && r.error) throw new Error('The free AI model is busy right now (' + clip(JSON.stringify(r.error), 160) + '). Please try again in a minute.');\n  const m = (((r || {}).choices || [])[0] || {}).message;\n  if (!m) throw new Error('The free AI model did not answer (' + clip(JSON.stringify(r), 160) + '). Please try again in a minute.');\n  let t = m.content; if (Array.isArray(t)) t = t.map(x => x.text || '').join('');\n  t = String(t || '').replace(/【[^】]*】/g, '').trim();\n  if (!t) throw new Error('The free AI model returned an empty answer. Please try again.');\n  return t;\n}\nfunction gjson(r){\n  const t = gtext(r).replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim();\n  try { return JSON.parse(t); } catch (e) {\n    const a = t.indexOf('{'), b = t.lastIndexOf('}');\n    if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e2) {} }\n    throw new Error('The free AI model answered in a broken format. Please press back and try again.');\n  }\n}\nfunction gsources(r){\n  const m = ((((r || {}).choices) || [])[0] || {}).message || {}; const out = [];\n  for (const t of (m.executed_tools || [])) {\n    for (const x of String(t.output || '').matchAll(/【\\d+†([^†】]+)†([^】\\s]+)】/g)) {\n      const d = x[2].trim(); const title = x[1].replace(/\\s*L\\d+:\\s*/g, ' ').replace(/\\\\\\|/g, '|').replace(/\\s+/g, ' ').trim();\n      if (/^[a-z0-9.-]+\\.[a-z]{2,}$/i.test(d) && !out.find(o => o.title === title)) out.push({ title, uri: 'https://' + d });\n    }\n  }\n  return out;\n}\nconst arr = x => Array.isArray(x) ? x : (x ? [x] : []);\nconst CARD = 'style=\"background:#fff;border:1px solid #e6ebf3;border-radius:18px;padding:18px 20px;margin:14px 0;text-align:left;box-shadow:0 12px 32px -20px rgba(16,40,90,.28);color:#2b3a52;line-height:1.55\"';\nconst H = (t) => '<h3 style=\"margin:18px 0 8px;font-size:16.5px;font-weight:700;letter-spacing:-.01em;color:#0f1b2d;text-align:left\">' + t + '</h3>';\nconst P = (t) => '<p style=\"margin:7px 0;text-align:left;line-height:1.6;color:#2b3a52\">' + t + '</p>';\nconst UL = (a) => '<ul style=\"text-align:left;margin:8px 0 8px 20px;line-height:1.6;color:#2b3a52\">' + arr(a).map(x => '<li>' + esc(typeof x === 'object' ? JSON.stringify(x) : x) + '</li>').join('') + '</ul>';\nconst BADGE = (t, c) => '<span style=\"display:inline-block;padding:5px 12px;border-radius:999px;background:' + c + ';color:#fff;font-size:12.5px;font-weight:650;letter-spacing:.01em;box-shadow:0 6px 16px -8px ' + c + '\">' + esc(t) + '</span>';\nconst TABLE = (rows) => '<table style=\"width:100%;border-collapse:collapse;font-size:14.5px;text-align:left;margin-top:8px\">' + rows.map(r => '<tr><td style=\"color:#5b6b80;padding:9px 12px 9px 0;vertical-align:top;border-top:1px solid #eef2f7;width:38%\">' + esc(r[0]) + '</td><td style=\"padding:9px 0;border-top:1px solid #eef2f7;color:#0f1b2d;font-weight:600\">' + esc(r[1]) + '</td></tr>').join('') + '</table>';\nconst GRID = (head, rows) => '<div style=\"overflow-x:auto;border:1px solid #e6ebf3;border-radius:14px;margin-top:8px\"><table style=\"width:100%;border-collapse:collapse;background:#fff;font-size:13.5px;text-align:left\"><tr style=\"background:#f3f6fb\">' + head.map(h => '<th style=\"padding:10px 12px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#5b6b80;font-weight:650\">' + esc(h) + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td style=\"padding:10px 12px;border-top:1px solid #eef2f7;vertical-align:top;color:#0f1b2d\">' + c + '</td>').join('') + '</tr>').join('') + '</table></div>';\nconst LANG = l => /bang|বাং/i.test(String(l)) ? 'Bangla written in Bengali script (বাংলা অক্ষরে), never Banglish/Latin letters' : 'English';\nconst BLOG = t => String(t || '').split(/\\n/).map(l => l.trim()).filter(Boolean).map(l => /^#{1,4} /.test(l) ? '<h4 style=\"margin:12px 0 4px;text-align:left\">' + esc(l.replace(/^#+ /, '')) + '</h4>' : P(esc(l))).join('');\nconst nl2br = s => esc(s).replace(/\\n/g, '<br>');\nconst NOTE = '<div style=\"margin:22px 0 6px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#fff6e0);border:1px solid #f3d995;font-size:13px;text-align:left;line-height:1.6;color:#6b4e00\"><b style=\"display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b26a00;margin-bottom:4px\">Free-model demo</b>Note: this public demo runs on free AI models, so accuracy is limited. With paid, better models the output is much better.<br>নোট: এই ডেমোতে ফ্রি AI মডেল ব্যবহার করা হয়েছে, তাই নির্ভুলতা সীমিত। পেইড ও উন্নত মডেল ব্যবহার করলে আউটপুট অনেক ভালো হবে।</div>';\nconst FOOT = NOTE + '<div style=\"margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center\"><a href=\"https://saizul.com/ai-automation-projects/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;font-weight:600;font-size:14px;text-decoration:none\">More live demos</a><a href=\"https://saizul.com/contact/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:#fff;border:1px solid #d5ddea;color:#0f1b2d;font-weight:600;font-size:14px;text-decoration:none\">Build this for my business</a></div><p style=\"margin-top:14px;font-size:12px;color:#8a97aa;text-align:center;line-height:1.55\">Built with self-hosted n8n + free AI models (Groq gpt-oss / OpenRouter :free) by Saizul Amin. All data is sample/fake. In production this connects to your real channels, CRM and systems.</p>';\n\nconst sd = $getWorkflowStaticData('global');\nconst _now = new Date(Date.now() + 6 * 3600e3).toISOString();\nconst hour = _now.slice(0, 13), day = _now.slice(0, 10);\nif (!sd.rl || sd.rl.h !== hour) sd.rl = { h: hour, n: 0 };\nif (!sd.rd || sd.rd.d !== day) sd.rd = { d: day, n: 0 };\nsd.rl.n++; sd.rd.n++;\nif (sd.rl.n > 15) throw new Error('This public demo has reached its hourly limit (free AI quota). Please try again later. / ডেমোর ঘণ্টাভিত্তিক সীমা শেষ, একটু পরে চেষ্টা করুন।');\nif (sd.rd.n > 60) throw new Error('This public demo has reached its daily limit (free AI quota). Please try again tomorrow. / আজকের সীমা শেষ, আগামীকাল চেষ্টা করুন।');\nconst f = $input.first().json.body || {};\n\nconst TYPES = [\"Restaurant\", \"Clinic / hospital\", \"Online shop\", \"Hotel / resort\", \"Salon / spa\", \"Software / SaaS\"];\nconst type = TYPES.includes(f.type) ? f.type : 'Restaurant';\nconst business = clip(String(f.business || '').trim() || 'Demo business', 80);\nconst tone = ['Warm and personal', 'Professional', 'Friendly and casual'].includes(f.tone) ? f.tone : 'Warm and personal';\nconst signoff = clip(String(f.signoff || '').trim() || 'The team', 60);\nconst lines = String(f.reviews || '').slice(0, 12000).split(/\\r?\\n+/).map(s => s.trim()).filter(s => s.length >= 3);\nif (lines.length < 3) throw new Error('Please paste at least 3 reviews, one per line (or press Load sample).');\nconst items = lines.slice(0, 25).map((l, i) => {\n  const parts = l.split('|').map(s => s.trim()); let date = '', rating = null, platform = '', text = l;\n  if (parts.length >= 2) { text = parts[parts.length - 1];\n    for (const p of parts.slice(0, -1)) { if (/^\\d{4}-\\d{2}-\\d{2}$/.test(p)) date = p; else if (/^[1-5](\\.\\d)?$/.test(p)) rating = Number(p); else if (p) platform = clip(p, 30); } }\n  return { id: 'R' + (i + 1), date, rating, platform, text: clip(text, 600) };\n}).filter(x => x.text.length >= 3);\nconst ctx = { business, type, tone, signoff, items, truncated: lines.length > 25, t0: Date.now(), models: [] };\n\nreturn [{ json: { ctx } }];"
+      },
+      "id": "014e5228-d5e3-54db-9ce8-998591e8d46e",
+      "name": "Start + validate (API)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        320
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "szCsRevSenti0001",
+          "mode": "id"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "3dbdd915-55b1-5444-abe4-0ebee231755c",
+      "name": "SW1 · Sentiment + aspects",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        320
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "szCsRevReply0002",
+          "mode": "id"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "526e381d-8c7a-5a62-a5fe-553390dddcdb",
+      "name": "SW2 · Replies + routing",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        320
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "szCsRevInsig0003",
+          "mode": "id"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "0e94ddf6-cc96-55b6-b8c0-63d627695bce",
+      "name": "SW3 · Insights + actions",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        320
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst esc = s => String(s ?? '').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));\nconst pick = (o, ...keys) => { for (const k of keys) { if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; } return ''; };\nconst clip = (s, n) => String(s ?? '').slice(0, n);\nfunction gtext(r){\n  if (r && r.error) throw new Error('The free AI model is busy right now (' + clip(JSON.stringify(r.error), 160) + '). Please try again in a minute.');\n  const m = (((r || {}).choices || [])[0] || {}).message;\n  if (!m) throw new Error('The free AI model did not answer (' + clip(JSON.stringify(r), 160) + '). Please try again in a minute.');\n  let t = m.content; if (Array.isArray(t)) t = t.map(x => x.text || '').join('');\n  t = String(t || '').replace(/【[^】]*】/g, '').trim();\n  if (!t) throw new Error('The free AI model returned an empty answer. Please try again.');\n  return t;\n}\nfunction gjson(r){\n  const t = gtext(r).replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim();\n  try { return JSON.parse(t); } catch (e) {\n    const a = t.indexOf('{'), b = t.lastIndexOf('}');\n    if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e2) {} }\n    throw new Error('The free AI model answered in a broken format. Please press back and try again.');\n  }\n}\nfunction gsources(r){\n  const m = ((((r || {}).choices) || [])[0] || {}).message || {}; const out = [];\n  for (const t of (m.executed_tools || [])) {\n    for (const x of String(t.output || '').matchAll(/【\\d+†([^†】]+)†([^】\\s]+)】/g)) {\n      const d = x[2].trim(); const title = x[1].replace(/\\s*L\\d+:\\s*/g, ' ').replace(/\\\\\\|/g, '|').replace(/\\s+/g, ' ').trim();\n      if (/^[a-z0-9.-]+\\.[a-z]{2,}$/i.test(d) && !out.find(o => o.title === title)) out.push({ title, uri: 'https://' + d });\n    }\n  }\n  return out;\n}\nconst arr = x => Array.isArray(x) ? x : (x ? [x] : []);\nconst CARD = 'style=\"background:#fff;border:1px solid #e6ebf3;border-radius:18px;padding:18px 20px;margin:14px 0;text-align:left;box-shadow:0 12px 32px -20px rgba(16,40,90,.28);color:#2b3a52;line-height:1.55\"';\nconst H = (t) => '<h3 style=\"margin:18px 0 8px;font-size:16.5px;font-weight:700;letter-spacing:-.01em;color:#0f1b2d;text-align:left\">' + t + '</h3>';\nconst P = (t) => '<p style=\"margin:7px 0;text-align:left;line-height:1.6;color:#2b3a52\">' + t + '</p>';\nconst UL = (a) => '<ul style=\"text-align:left;margin:8px 0 8px 20px;line-height:1.6;color:#2b3a52\">' + arr(a).map(x => '<li>' + esc(typeof x === 'object' ? JSON.stringify(x) : x) + '</li>').join('') + '</ul>';\nconst BADGE = (t, c) => '<span style=\"display:inline-block;padding:5px 12px;border-radius:999px;background:' + c + ';color:#fff;font-size:12.5px;font-weight:650;letter-spacing:.01em;box-shadow:0 6px 16px -8px ' + c + '\">' + esc(t) + '</span>';\nconst TABLE = (rows) => '<table style=\"width:100%;border-collapse:collapse;font-size:14.5px;text-align:left;margin-top:8px\">' + rows.map(r => '<tr><td style=\"color:#5b6b80;padding:9px 12px 9px 0;vertical-align:top;border-top:1px solid #eef2f7;width:38%\">' + esc(r[0]) + '</td><td style=\"padding:9px 0;border-top:1px solid #eef2f7;color:#0f1b2d;font-weight:600\">' + esc(r[1]) + '</td></tr>').join('') + '</table>';\nconst GRID = (head, rows) => '<div style=\"overflow-x:auto;border:1px solid #e6ebf3;border-radius:14px;margin-top:8px\"><table style=\"width:100%;border-collapse:collapse;background:#fff;font-size:13.5px;text-align:left\"><tr style=\"background:#f3f6fb\">' + head.map(h => '<th style=\"padding:10px 12px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#5b6b80;font-weight:650\">' + esc(h) + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td style=\"padding:10px 12px;border-top:1px solid #eef2f7;vertical-align:top;color:#0f1b2d\">' + c + '</td>').join('') + '</tr>').join('') + '</table></div>';\nconst LANG = l => /bang|বাং/i.test(String(l)) ? 'Bangla written in Bengali script (বাংলা অক্ষরে), never Banglish/Latin letters' : 'English';\nconst BLOG = t => String(t || '').split(/\\n/).map(l => l.trim()).filter(Boolean).map(l => /^#{1,4} /.test(l) ? '<h4 style=\"margin:12px 0 4px;text-align:left\">' + esc(l.replace(/^#+ /, '')) + '</h4>' : P(esc(l))).join('');\nconst nl2br = s => esc(s).replace(/\\n/g, '<br>');\nconst NOTE = '<div style=\"margin:22px 0 6px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#fff6e0);border:1px solid #f3d995;font-size:13px;text-align:left;line-height:1.6;color:#6b4e00\"><b style=\"display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b26a00;margin-bottom:4px\">Free-model demo</b>Note: this public demo runs on free AI models, so accuracy is limited. With paid, better models the output is much better.<br>নোট: এই ডেমোতে ফ্রি AI মডেল ব্যবহার করা হয়েছে, তাই নির্ভুলতা সীমিত। পেইড ও উন্নত মডেল ব্যবহার করলে আউটপুট অনেক ভালো হবে।</div>';\nconst FOOT = NOTE + '<div style=\"margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center\"><a href=\"https://saizul.com/ai-automation-projects/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;font-weight:600;font-size:14px;text-decoration:none\">More live demos</a><a href=\"https://saizul.com/contact/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:#fff;border:1px solid #d5ddea;color:#0f1b2d;font-weight:600;font-size:14px;text-decoration:none\">Build this for my business</a></div><p style=\"margin-top:14px;font-size:12px;color:#8a97aa;text-align:center;line-height:1.55\">Built with self-hosted n8n + free AI models (Groq gpt-oss / OpenRouter :free) by Saizul Amin. All data is sample/fake. In production this connects to your real channels, CRM and systems.</p>';\nconst ctx = $input.first().json.ctx;\n\nconst out = { ok: true, business: ctx.business, type: ctx.type, stats: ctx.stats, aspects: ctx.aspects, trend: ctx.trend, insights: ctx.insights, truncated: ctx.truncated,\n  items: ctx.items.map(x => ({ id: x.id, date: x.date, rating: x.rating, platform: x.platform, text: x.text, sentiment: x.sentiment, score: x.score, language: x.language, aspects: x.aspects, flags: x.flags, reply: x.reply, status: x.status, route: x.route, guard: x.guard })),\n  engine: [...new Set(ctx.models)].join(' + '), seconds: Math.round((Date.now() - ctx.t0) / 100) / 10 };\nreturn [{ json: { out } }];"
+      },
+      "id": "a172c5a1-6f5d-533f-b9e9-93314bb5af32",
+      "name": "Shape JSON for UI",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.out) }}",
+        "options": {}
+      },
+      "id": "de178640-31be-5d7a-930f-3ed0885528e0",
+      "name": "Respond JSON",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: String((($json.error || {}).message) || $json.error || $json.message || 'Something went wrong, please try again.').replace(/^Error:\\s*/, '').slice(0, 300) }) }}",
+        "options": {}
+      },
+      "id": "91cccc9e-9107-596c-8ee1-2d023070f59c",
+      "name": "Respond error (JSON)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        560
+      ]
+    }
+  ],
+  "connections": {
+    "Demo form": {
+      "main": [
+        [
+          {
+            "node": "Start + validate (form)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start + validate (form)": {
+      "main": [
+        [
+          {
+            "node": "SW1 · Sentiment + aspects ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SW1 · Sentiment + aspects ": {
+      "main": [
+        [
+          {
+            "node": "SW2 · Replies + routing ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SW2 · Replies + routing ": {
+      "main": [
+        [
+          {
+            "node": "SW3 · Insights + actions ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SW3 · Insights + actions ": {
+      "main": [
+        [
+          {
+            "node": "Render result page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render result page": {
+      "main": [
+        [
+          {
+            "node": "Show result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Web UI page (GET)": {
+      "main": [
+        [
+          {
+            "node": "Serve custom UI (HTML)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UI API (POST, CORS)": {
+      "main": [
+        [
+          {
+            "node": "Start + validate (API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start + validate (API)": {
+      "main": [
+        [
+          {
+            "node": "SW1 · Sentiment + aspects",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond error (JSON)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SW1 · Sentiment + aspects": {
+      "main": [
+        [
+          {
+            "node": "SW2 · Replies + routing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond error (JSON)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SW2 · Replies + routing": {
+      "main": [
+        [
+          {
+            "node": "SW3 · Insights + actions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond error (JSON)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SW3 · Insights + actions": {
+      "main": [
+        [
+          {
+            "node": "Shape JSON for UI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond error (JSON)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape JSON for UI": {
+      "main": [
+        [
+          {
+            "node": "Respond JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Dhaka",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": []
+}
